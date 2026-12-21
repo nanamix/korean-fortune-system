@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Lenovo pull deployment. Only run the locally installed copy."""
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -78,6 +79,30 @@ def apply(content, image):
     healthy()
 
 
+def atomic_write(path, text):
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def checksum(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def recover():
+    pending = CONFIG.with_suffix('.pending')
+    if not pending.exists():
+        return
+    record = json.loads(pending.read_text())
+    before = CONFIG.with_suffix('.previous').read_text()
+    check(checksum(before) == record['before'], 'Rollback backup changed')
+    check(checksum(CONFIG.read_text()) in (record['before'], record['after']),
+          'Compose changed outside deployment, manual review required')
+    print('Restoring previous image', flush=True)
+    apply(before, record['image'])
+    pending.unlink()
+
+
 def deploy(request):
     sha, image, context = request
     old = configured()
@@ -93,34 +118,41 @@ def deploy(request):
                    '{{index .Config.Labels "org.opencontainers.image.revision"}}', image)
     check(revision == sha, 'Revision mismatch')
     check(candidate() == request and CONFIG.read_text() == before, 'Stale deployment')
-    CONFIG.with_suffix('.previous').write_text(before)
+    after = before.replace(line, '    image: ' + image + '\n')
+    pending = CONFIG.with_suffix('.pending')
+    check(not pending.exists(), 'Unfinished deployment')
+    atomic_write(CONFIG.with_suffix('.previous'), before)
+    atomic_write(pending, json.dumps(dict(image=old, before=checksum(before), after=checksum(after))))
     try:
-        apply(before.replace(line, '    image: ' + image + '\n'), image)
+        apply(after, image)
     except Exception:
-        print('Restoring previous image', flush=True)
-        apply(before, old)
+        recover()
         raise
+    pending.unlink()
 
 
 def main():
     os.chdir(ROOT)
     lock = open('.deploy.lock', 'a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    request = candidate()
     if sys.argv[1:] == ['--check']:
+        check(not CONFIG.with_suffix('.pending').exists(), 'Pending recovery')
+        request = candidate()
         healthy()
         print('Ready', configured(), request)
         return
+    recover()
+    request = candidate()
     if not request:
         return
     sha, image, context = request
     marker = ROOT / '.deploy-result'
     prefix = context + ' ' + sha + ' '
     if not marker.exists() or not marker.read_text().startswith(prefix):
-        marker.write_text(prefix + 'failure')
+        atomic_write(marker, prefix + 'failure')
         try:
             deploy(request)
-            marker.write_text(prefix + 'success')
+            atomic_write(marker, prefix + 'success')
         finally:
             print(marker.read_text(), flush=True)
             api('statuses/' + sha, '-f', 'context=' + context,

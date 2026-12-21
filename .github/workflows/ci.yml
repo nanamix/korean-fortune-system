@@ -45,6 +45,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Test deployment recovery
+        run: python3 -B -m unittest discover -s ops/lenovo
+
       - name: Build & test
         run: >
           ./gradlew build --no-daemon

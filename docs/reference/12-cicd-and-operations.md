@@ -34,6 +34,7 @@ journalctl --user -u saju-deploy.service -n 30
 기존 앱 건강 상태와 Compose 설정을 확인한 후 digest를 docker/lenovo.yml에 기록하고 app만 재생성한다.
 교체 중 접속이 잠시 끊길 수 있다. DB와 OpenBao 컨테이너는 유지한다.
 Docker 상태와 Actuator UP 확인에 실패하면 docker/lenovo.previous의 이전 설정으로 앱을 복원한다.
+배포 중 프로세스가 중단되면 다음 타이머 실행에서 GitHub 조회 전에 docker/lenovo.pending을 확인하고 이전 앱을 복원한다. 설정이나 백업 내용이 기록과 다르면 자동 덮어쓰기를 중단한다. 이 경우 타이머를 중지하고 변경 내용을 검토한다. --check는 복원을 실행하지 않는다.
 실패 시 로그와 실제 앱 상태를 먼저 확인하고 같은 커밋의 전체 워크플로를 재실행한다.
 자동 배포 중지는 `systemctl --user disable --now saju-deploy.timer`로 수행한다. 이미 진행 중인 교체가 끝났는지 확인한다.
 

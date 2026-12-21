@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -66,6 +67,32 @@ class CloudflareAccessFilterTest {
 
         mockMvc.perform(get("/").header("Cf-Access-Jwt-Assertion", "valid-assertion"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void accessUserCanLoadAppAndCalculateWithoutSendingNotifications() throws Exception {
+        when(jwtDecoder.decode("valid-assertion")).thenReturn(validJwt());
+        String header = "Cf-Access-Jwt-Assertion";
+        mockMvc.perform(get("/fortune-app.html").header(header, "valid-assertion"))
+                .andExpect(status().isOk())
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                        .contains("/api/fortune/saju/calculate"));
+        mockMvc.perform(get("/api/fortune/calendar/ganji/2026/12").header(header, "valid-assertion"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.days.length()").value(31));
+        mockMvc.perform(post("/api/fortune/saju/calculate").header(header, "valid-assertion")
+                        .contentType("application/json")
+                        .content("""
+                                {"birthYear":1981,"birthMonth":3,"birthDay":20,"birthHour":1,
+                                 "birthMinute":59,"gender":"M","calendarType":"SOLAR"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.yearPillar").value("신유"))
+                .andExpect(jsonPath("$.data.monthPillar").value("신묘"))
+                .andExpect(jsonPath("$.data.dayPillar").value("정유"))
+                .andExpect(jsonPath("$.data.timePillar").value("신축"));
+        verifyNoInteractions(javaMailSender);
     }
 
     @Test
