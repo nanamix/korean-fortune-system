@@ -95,8 +95,7 @@ public class TojeongBigyeolService {
      * @return 토정비결 결과
      */
     public TojeongResult calculateTojeong(TojeongRequest request) {
-        log.info("📜 토정비결 계산 시작: {}년생 -> {}년 운세",
-                request.getBirthYear(), request.getTargetYear());
+        log.info("📜 토정비결 계산 시작");
         try {
             /* 1. 생일(양력 입력 가정) — 존재하지 않는 일자는 그 달 말일로 클램프 */
             int clampedDay = Math.min(request.getBirthDay(),
@@ -138,11 +137,10 @@ public class TojeongBigyeolService {
                     .cautionMonths(summarizeMonths(monthlyFortune, 50, false, "특별 주의월 없음"))
                     .monthlyFortune(monthlyFortune)
                     .build();
-            log.info("✅ 토정비결 계산 완료: {} ({}점, 상{}중{}하{})",
-                    gwa.getName(), gwa.getScore(), upper, middle, lower);
+            log.info("✅ 토정비결 계산 완료");
             return result;
         } catch (Exception e) {
-            log.error("❌ 토정비결 계산 중 오류가 발생했습니다: {}", e.getMessage(), e);
+            log.error("❌ 토정비결 계산 중 오류가 발생했습니다: cause={}", e.getClass().getSimpleName());
             throw new RuntimeException("토정비결 계산 중 오류가 발생했습니다: " + e.getMessage(), e);
         }
     }

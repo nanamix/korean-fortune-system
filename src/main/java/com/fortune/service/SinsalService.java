@@ -103,7 +103,7 @@ public class SinsalService {
             log.info("✅ 신살 계산 완료: {} 개 발견", sinsals.size());
             return sinsals;
         } catch (Exception e) {
-            log.error("❌ 신살 계산 중 오류 발생: {}", e.getMessage(), e);
+            log.error("❌ 신살 계산 중 오류 발생: cause={}", e.getClass().getSimpleName());
             return new ArrayList<>();
         }
     }

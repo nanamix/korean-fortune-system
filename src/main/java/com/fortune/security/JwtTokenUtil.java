@@ -109,7 +109,7 @@ public class JwtTokenUtil {
                     .parseClaimsJws(token)
                     .getBody();
         } catch (JwtException e) {
-            log.error("❌ JWT 토큰 파싱 오류: {}", e.getMessage());
+            log.error("❌ JWT 토큰 파싱 오류: cause={}", e.getClass().getSimpleName());
             throw e;
         }
     }
@@ -180,7 +180,7 @@ public class JwtTokenUtil {
             final String username = getUsernameFromToken(token);
             return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
         } catch (JwtException e) {
-            log.error("❌ JWT 토큰 검증 실패: {}", e.getMessage());
+            log.error("❌ JWT 토큰 검증 실패: cause={}", e.getClass().getSimpleName());
             return false;
         }
     }
@@ -196,7 +196,7 @@ public class JwtTokenUtil {
             String tokenType = (String) claims.get("type");
             return "refresh".equals(tokenType) && !isTokenExpired(token);
         } catch (JwtException e) {
-            log.error("❌ 리프레시 토큰 검증 실패: {}", e.getMessage());
+            log.error("❌ 리프레시 토큰 검증 실패: cause={}", e.getClass().getSimpleName());
             return false;
         }
     }

@@ -49,10 +49,10 @@ public class CalendarViewController {
                     .header("Content-Type", "text/html; charset=utf-8")
                     .body(html);
         } catch (Exception e) {
-            log.error("❌ 간지달력 뷰 생성 실패: {}", e.getMessage(), e);
+            log.error("❌ 간지달력 뷰 생성 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
                     .header("Content-Type", "text/html; charset=utf-8")
-                    .body(generateErrorHtml("간지달력 뷰 생성에 실패했습니다: " + e.getMessage()));
+                    .body(generateErrorHtml("간지달력 뷰 생성에 실패했습니다."));
         }
     }
 

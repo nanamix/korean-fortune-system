@@ -39,7 +39,7 @@ public class CachedUserService {
     @Cacheable(value = "users", key = "#userId")
     @Transactional(readOnly = true)
     public Optional<User> findById(Long userId) {
-        log.info("🔍 데이터베이스에서 사용자 조회: {}", userId);
+        log.info("🔍 데이터베이스에서 사용자 조회");
         return userRepository.findById(userId);
     }
     /**
@@ -51,7 +51,7 @@ public class CachedUserService {
     @Cacheable(value = "users", key = "#username")
     @Transactional(readOnly = true)
     public Optional<User> findByUsername(String username) {
-        log.info("🔍 데이터베이스에서 사용자 조회 (username): {}", username);
+        log.info("🔍 데이터베이스에서 사용자 조회 (username)");
         return userRepository.findByUsernameAndDeletedAtIsNull(username);
     }
     /**
@@ -63,7 +63,7 @@ public class CachedUserService {
     @CachePut(value = "users", key = "#user.id")
     @Transactional
     public User updateUser(User user) {
-        log.info("💾 사용자 정보 업데이트 및 캐시 갱신: {}", user.getId());
+        log.info("💾 사용자 정보 업데이트 및 캐시 갱신");
         return userRepository.save(user);
     }
     /**
@@ -75,7 +75,7 @@ public class CachedUserService {
     @CacheEvict(value = "users", key = "#userId")
     @Transactional
     public void deleteUser(Long userId) {
-        log.info("🗑️ 사용자 삭제 및 캐시 제거: {}", userId);
+        log.info("🗑️ 사용자 삭제 및 캐시 제거");
         userRepository.deleteById(userId);
     }
     /**

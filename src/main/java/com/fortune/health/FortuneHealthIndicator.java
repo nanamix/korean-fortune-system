@@ -41,7 +41,6 @@ public class FortuneHealthIndicator implements HealthIndicator {
         } catch (Exception e) {
             return Health.down()
                     .withDetail("database", "Unavailable")
-                    .withDetail("error", e.getMessage())
                     .build();
         } // 운세 서비스 상태
         return Health.down().build(); // 운세 서비스 상태

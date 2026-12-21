@@ -39,14 +39,14 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.debug("🔍 사용자 조회 시도: {}", username);
+        log.debug("🔍 사용자 조회 시도");
         /* 사용자 조회 */
         User user = userRepository.findByUsernameAndDeletedAtIsNull(username)
                 .orElseThrow(() -> {
-                    log.error("❌ 사용자를 찾을 수 없음: {}", username);
-                    return new UsernameNotFoundException("사용자를 찾을 수 없습니다: " + username);
+                    log.error("❌ 사용자를 찾을 수 없음");
+                    return new UsernameNotFoundException("사용자를 찾을 수 없습니다.");
                 });
-        log.debug("✅ 사용자 조회 성공: {}", username);
+        log.debug("✅ 사용자 조회 성공");
         return createUserPrincipal(user);
     }
     /**

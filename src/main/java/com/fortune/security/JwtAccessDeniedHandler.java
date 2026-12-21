@@ -31,7 +31,7 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
     public void handle(HttpServletRequest request, HttpServletResponse response,
                       AccessDeniedException accessDeniedException) throws IOException, ServletException {
         /* 권한이 없는 요청에 대한 로그 출력 */
-        log.warn("🔒 접근 권한 없음: {} - {}", request.getRequestURI(), accessDeniedException.getMessage());
+        log.warn("🔒 접근 권한 없음: cause={}", accessDeniedException.getClass().getSimpleName());
         /* 응답 설정 */
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         /* 응답 타입 설정 */

@@ -69,10 +69,10 @@ public class EmailService {
                     notificationFormatter.formatSaju(sajuResult, recipientName));
 
             sendEmail(toEmail, subject, htmlContent);
-            log.info("사주팔자 결과 이메일 발송 완료: {}", toEmail);
+            log.info("사주팔자 결과 이메일 발송 완료");
 
         } catch (Exception e) {
-            log.error("사주팔자 결과 이메일 발송 실패: {}", toEmail, e);
+            log.error("사주팔자 결과 이메일 발송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 
@@ -87,9 +87,9 @@ public class EmailService {
     public void sendDailyFortune(String toEmail, DailyFortuneResult dailyResult, String recipientName) {
         try {
             sendDailyFortuneNow(toEmail, dailyResult, recipientName);
-            log.info("일일운세 결과 이메일 발송 완료: {}", toEmail);
+            log.info("일일운세 결과 이메일 발송 완료");
         } catch (Exception e) {
-            log.error("일일운세 결과 이메일 발송 실패: {}", toEmail, e);
+            log.error("일일운세 결과 이메일 발송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 
@@ -130,10 +130,10 @@ public class EmailService {
                     notificationFormatter.formatTojeong(tojeongResult, recipientName));
 
             sendEmail(toEmail, subject, htmlContent);
-            log.info("토정비결 결과 이메일 발송 완료: {}", toEmail);
+            log.info("토정비결 결과 이메일 발송 완료");
 
         } catch (Exception e) {
-            log.error("토정비결 결과 이메일 발송 실패: {}", toEmail, e);
+            log.error("토정비결 결과 이메일 발송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 
@@ -157,10 +157,10 @@ public class EmailService {
                     notificationFormatter.formatZodiac(zodiacResult, recipientName));
 
             sendEmail(toEmail, subject, htmlContent);
-            log.info("점성술 운세 결과 이메일 발송 완료: {}", toEmail);
+            log.info("점성술 운세 결과 이메일 발송 완료");
 
         } catch (Exception e) {
-            log.error("점성술 운세 결과 이메일 발송 실패: {}", toEmail, e);
+            log.error("점성술 운세 결과 이메일 발송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 

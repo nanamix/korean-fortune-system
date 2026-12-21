@@ -86,12 +86,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         /* 인증 정보 설정 */
                         SecurityContextHolder.getContext().setAuthentication(authentication);
-                        log.debug("✅ JWT 인증 성공: {}", username);
+                        log.debug("JWT 인증 성공");
                     }
                 }
             } catch (Exception e) {
                 /* 예외 처리 */
-                log.error("❌ JWT 인증 처리 중 오류: {}", e.getMessage());
+                log.error("❌ JWT 인증 처리 중 오류: cause={}", e.getClass().getSimpleName());
                 SecurityContextHolder.clearContext();
             }
         }

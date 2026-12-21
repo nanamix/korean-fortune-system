@@ -34,9 +34,9 @@ public class LocationController {
             return ResponseEntity.ok(ApiResponse.success(locationSearchService.search(query)));
         } catch (IllegalArgumentException exception) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(exception.getMessage(), "INVALID_LOCATION_QUERY"));
+                    .body(ApiResponse.error("위치 검색어를 확인해 주세요.", "INVALID_LOCATION_QUERY"));
         } catch (LocationSearchUnavailableException exception) {
-            log.warn("출생 위치 검색 제공자 연결 실패: {}", exception.getMessage());
+            log.warn("출생 위치 검색 제공자 연결 실패: cause={}", exception.getClass().getSimpleName());
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                     .body(ApiResponse.error(
                             "위치 검색을 일시적으로 사용할 수 없습니다. 직접 좌표를 입력해 주세요.",

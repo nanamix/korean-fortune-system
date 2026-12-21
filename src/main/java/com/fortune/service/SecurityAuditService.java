@@ -80,9 +80,9 @@ public class SecurityAuditService {
                     .build();
             /* 보안 감사 로그 저장 */
             auditLogRepository.save(auditLog);
-            log.info("🔐 로그인 성공 기록: {} from {}", username, getClientIpAddress(request));
+            log.info("🔐 로그인 성공 기록");
         } catch (Exception e) {
-            log.error("로그인 성공 이벤트 기록 실패", e);
+            log.error("로그인 성공 이벤트 기록 실패: cause={}", e.getClass().getSimpleName());
         }
     }
     /**
@@ -114,9 +114,9 @@ public class SecurityAuditService {
             auditLogRepository.save(auditLog);
             /* 연속 실패 횟수 확인 */
             checkFailedLoginAttempts(username, ipAddress);
-            log.warn("❌ 로그인 실패 기록: {} from {} - {}", username, ipAddress, reason);
+            log.warn("❌ 로그인 실패 기록");
         } catch (Exception e) {
-            log.error("로그인 실패 이벤트 기록 실패", e);
+            log.error("로그인 실패 이벤트 기록 실패: cause={}", e.getClass().getSimpleName());
         }
     }
     /**
@@ -145,9 +145,9 @@ public class SecurityAuditService {
             /* 보안 감사 로그 저장 */
             auditLogRepository.save(auditLog);
             /* 로그 기록 */
-            log.info("👋 로그아웃 기록: {} from {}", username, getClientIpAddress(request));
+            log.info("👋 로그아웃 기록");
         } catch (Exception e) {
-            log.error("로그아웃 이벤트 기록 실패", e);
+            log.error("로그아웃 이벤트 기록 실패: cause={}", e.getClass().getSimpleName());
         }
     }
     /**
@@ -183,9 +183,9 @@ public class SecurityAuditService {
                 sendSecurityAlert(auditLog);
             }
             /* 로그 기록 */
-            log.warn("🚨 보안 위반 기록: {} - {} from {}", action, description, ipAddress);
+            log.warn("🚨 보안 위반 기록");
         } catch (Exception e) {
-            log.error("보안 위반 이벤트 기록 실패", e);
+            log.error("보안 위반 이벤트 기록 실패: cause={}", e.getClass().getSimpleName());
         }
     }
     /**
@@ -220,10 +220,10 @@ public class SecurityAuditService {
             auditLogRepository.save(auditLog);
             /* 로그 기록 */
             if (!success) {
-                log.warn("🔒 접근 거부: {} 사용자가 {} 리소스 접근 시도", username, resource);
+                log.warn("🔒 접근 거부");
             }
         } catch (Exception e) {
-            log.error("접근 시도 이벤트 기록 실패", e);
+            log.error("접근 시도 이벤트 기록 실패: cause={}", e.getClass().getSimpleName());
         }
     }
     /**
@@ -410,10 +410,7 @@ public class SecurityAuditService {
     private void sendSecurityAlert(SecurityAuditLog auditLog) {
         /* 보안 알림 전송 */
         /* 실제 구현에서는 이메일, Slack, SMS 등으로 알림 전송 */
-        log.error("🚨 보안 알림: {} - {} from {}", 
-                auditLog.getAction(), 
-                auditLog.getDetails(), 
-                auditLog.getIpAddress());
+        log.error("보안 알림: auditId={}", auditLog.getId());
         /* 보안 알림 전송 */
         /* TODO: 알림 서비스 연동 */
         /* notificationService.sendSecurityAlert(auditLog); */

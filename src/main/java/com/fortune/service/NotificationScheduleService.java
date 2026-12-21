@@ -121,7 +121,7 @@ public class NotificationScheduleService {
                 }
             } catch (Exception exception) {
                 log.error("예약 알림 처리 실패: scheduleId={}, cause={}",
-                        candidate.getId(), exception.getClass().getSimpleName(), exception);
+                        candidate.getId(), exception.getClass().getSimpleName());
                 markFailed(candidate.getId(), exception);
             }
         }

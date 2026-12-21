@@ -82,7 +82,7 @@ public class ZodiacFortuneService {
     public ZodiacFortuneResult calculateZodiacFortune(ZodiacRequest request) {
         LocalDate birthDate = solarBirthDate(request);
         LocalDate targetDate = request.getTargetDate();
-        log.info("⭐ 개인화 별자리 운세 계산 시작: birthDate=provided, targetDate={}", targetDate);
+        log.info("⭐ 개인화 별자리 운세 계산 시작");
         try {
             WesternAstrologyService.Analysis astrology =
                     westernAstrologyService.analyze(request, birthDate);
@@ -123,10 +123,10 @@ public class ZodiacFortuneService {
                     .transitSummary(astrology.transitSummary())
                     .build();
             /* 별자리 운세 결과 반환 */
-            log.info("✅ 별자리 운세 계산 완료: {}", zodiac.getKoreanName());
+            log.info("✅ 별자리 운세 계산 완료");
             return result;
         } catch (Exception e) {
-            log.error("❌ 별자리 운세 계산 중 오류 발생: {}", e.getMessage(), e);
+            log.error("❌ 별자리 운세 계산 중 오류 발생: cause={}", e.getClass().getSimpleName());
             throw new RuntimeException("별자리 운세 계산 중 오류가 발생했습니다: " + e.getMessage(), e);
         }
     }

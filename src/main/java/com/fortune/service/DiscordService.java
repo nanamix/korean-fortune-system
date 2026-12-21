@@ -96,7 +96,7 @@ public class DiscordService {
         try {
             postMessages(message, target);
         } catch (Exception e) {
-            log.error("❌ Discord 메시지 전송 실패", e);
+            log.error("❌ Discord 메시지 전송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 

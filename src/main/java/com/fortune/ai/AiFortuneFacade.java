@@ -105,7 +105,7 @@ public class AiFortuneFacade {
         } catch (Exception e) {
             lastAttempt = classifyFailure(e);
             recordReceipt(request, true, false, true, lastAttempt.reasonCode());
-            log.warn("AI provider failed; using fallback: {}", e.getMessage());
+            log.warn("AI provider failed; using fallback: cause={}", e.getClass().getSimpleName());
             return fallback.get();
         }
     }

@@ -87,16 +87,15 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<SajuResult>> calculateSaju(
             @Valid @RequestBody SajuRequest request) {
 
-        log.info("🔮 사주팔자 계산 요청: {}년 {}월 {}일",
-                request.getBirthYear(), request.getBirthMonth(), request.getBirthDay());
+        log.info("🔮 사주팔자 계산 요청");
 
         try {
             SajuResult result = ganjiCalculatorService.calculateSaju(request);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 사주팔자 계산 실패: {}", e.getMessage(), e);
+            log.error("❌ 사주팔자 계산 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("사주팔자 계산에 실패했습니다: " + e.getMessage(), "SAJU_CALC_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("사주팔자 계산에 실패했습니다.", "SAJU_CALC_ERROR"));
         }
     }
 
@@ -120,7 +119,7 @@ public class FortuneController {
             @Valid @RequestBody SajuRequest sajuRequest,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate targetDate) {
 
-        log.info("📅 일일 운세 계산 요청: {} 날짜 {}", sajuRequest.getBirthYear(), targetDate);
+        log.info("📅 일일 운세 계산 요청");
 
         try {
             // 1. 사주 계산
@@ -131,9 +130,9 @@ public class FortuneController {
 
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 일일 운세 계산 실패: {}", e.getMessage(), e);
+            log.error("❌ 일일 운세 계산 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("일일 운세 계산에 실패했습니다: " + e.getMessage(), "DAILY_FORTUNE_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("일일 운세 계산에 실패했습니다.", "DAILY_FORTUNE_ERROR"));
         }
     }
 
@@ -155,8 +154,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<DailyFortuneResult>> getTodayFortune(
             @Valid @RequestBody SajuRequest request) {
 
-        log.info("📅 오늘의 운세 계산 요청: {}년 {}월 {}일",
-                request.getBirthYear(), request.getBirthMonth(), request.getBirthDay());
+        log.info("📅 오늘의 운세 계산 요청");
         // 오늘의 날짜 계산
         try {
             // 1. 사주 계산
@@ -166,9 +164,9 @@ public class FortuneController {
             DailyFortuneResult result = dailyFortuneService.calculateDailyFortune(saju, LocalDate.now());
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 오늘의 운세 계산 실패: {}", e.getMessage(), e);
+            log.error("❌ 오늘의 운세 계산 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("오늘의 운세 계산에 실패했습니다: " + e.getMessage(), "TODAY_FORTUNE_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("오늘의 운세 계산에 실패했습니다.", "TODAY_FORTUNE_ERROR"));
         }
     }
 
@@ -189,17 +187,16 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<TojeongResult>> calculateTojeong(
             @Valid @RequestBody TojeongRequest request) {
 
-        log.info("📜 토정비결 계산 요청: {}년생 -> {}년 운세",
-                request.getBirthYear(), request.getTargetYear());
+        log.info("📜 토정비결 계산 요청");
         // 토정비결 계산
         try {
             // 1. 토정비결 계산 (사주 계산 없이 직접 계산)
             TojeongResult result = tojeongBigyeolService.calculateTojeong(request);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 토정비결 계산 실패: {}", e.getMessage(), e);
+            log.error("❌ 토정비결 계산 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("토정비결 계산에 실패했습니다: " + e.getMessage(), "TOJEONG_CALC_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("토정비결 계산에 실패했습니다.", "TOJEONG_CALC_ERROR"));
         }
     }
 
@@ -222,16 +219,15 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<ZodiacFortuneResult>> calculateZodiacFortune(
             @Valid @RequestBody ZodiacRequest request) {
 
-        log.info("⭐ 점성술 운세 계산 요청: {} -> {}",
-                request.getBirthDate(), request.getTargetDate());
+        log.info("⭐ 점성술 운세 계산 요청");
 
         try {
             ZodiacFortuneResult result = zodiacFortuneService.calculateZodiacFortune(request);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 점성술 운세 계산 실패: {}", e.getMessage(), e);
+            log.error("❌ 점성술 운세 계산 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("점성술 운세 계산에 실패했습니다: " + e.getMessage(), "ZODIAC_FORTUNE_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("점성술 운세 계산에 실패했습니다.", "ZODIAC_FORTUNE_ERROR"));
         }
     }
 
@@ -262,9 +258,9 @@ public class FortuneController {
             GanjiCalendarResponse result = ganjiCalendarService.generateMonthlyCalendar(year, month);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(result));
         } catch (Exception e) {
-            log.error("❌ 간지달력 조회 실패: {}", e.getMessage(), e);
+            log.error("❌ 간지달력 조회 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("간지달력 조회에 실패했습니다: " + e.getMessage(), "GANJI_CALENDAR_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("간지달력 조회에 실패했습니다.", "GANJI_CALENDAR_ERROR"));
         }
     }
 
@@ -286,8 +282,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<String>> interpretSajuWithAI(
             @Valid @RequestBody SajuRequest request) {
 
-        log.info("🤖 AI 사주 해석 요청: {}년 {}월 {}일",
-                request.getBirthYear(), request.getBirthMonth(), request.getBirthDay());
+        log.info("🤖 AI 사주 해석 요청");
 
         if (aiFortuneService == null) {
             return ResponseEntity.badRequest()
@@ -302,9 +297,9 @@ public class FortuneController {
             String interpretation = aiFortuneService.interpretSaju(saju);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(interpretation));
         } catch (Exception e) {
-            log.error("❌ AI 사주 해석 실패: {}", e.getMessage(), e);
+            log.error("❌ AI 사주 해석 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("AI 사주 해석에 실패했습니다: " + e.getMessage(), "AI_INTERPRETATION_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("AI 사주 해석에 실패했습니다.", "AI_INTERPRETATION_ERROR"));
         }
     }
 
@@ -320,7 +315,7 @@ public class FortuneController {
             @Valid @RequestBody SajuRequest sajuRequest,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate targetDate) {
 
-        log.info("🤖 AI 일일 운세 조언 요청: {} 날짜 {}", sajuRequest.getBirthYear(), targetDate);
+        log.info("🤖 AI 일일 운세 조언 요청");
 
         if (aiFortuneService == null) {
             return ResponseEntity.badRequest()
@@ -338,9 +333,9 @@ public class FortuneController {
             String advice = aiFortuneService.generateDailyAdvice(dailyFortune);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(advice));
         } catch (Exception e) {
-            log.error("❌ AI 일일 운세 조언 실패: {}", e.getMessage(), e);
+            log.error("❌ AI 일일 운세 조언 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("AI 일일 운세 조언에 실패했습니다: " + e.getMessage(), "AI_ADVICE_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("AI 일일 운세 조언에 실패했습니다.", "AI_ADVICE_ERROR"));
         }
     }
 
@@ -356,8 +351,7 @@ public class FortuneController {
             @Valid @RequestBody SajuRequest sajuRequest,
             @RequestParam String question) {
 
-        log.info("🤖 AI 운세 질문 요청: {} 질문(len): {}", sajuRequest.getBirthYear(),
-                question == null ? 0 : question.length());
+        log.info("🤖 AI 운세 질문 요청");
 
         // 트러스트 경계 검증: question 은 LLM 프롬프트로 삽입되는 신뢰 불가 입력.
         // 공백·과도 길이를 거부해 프롬프트 인젝션 표면을 축소한다. (심화 방어는 프롬프트 계층에서 구분자 처리)
@@ -379,9 +373,9 @@ public class FortuneController {
             String answer = aiFortuneService.answerFortuneQuestion(saju, question);
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(answer));
         } catch (Exception e) {
-            log.error("❌ AI 운세 질문 답변 실패: {}", e.getMessage(), e);
+            log.error("❌ AI 운세 질문 답변 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("AI 운세 질문 답변에 실패했습니다: " + e.getMessage(), "AI_QUESTION_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("AI 운세 질문 답변에 실패했습니다.", "AI_QUESTION_ERROR"));
         }
     }
 
@@ -411,12 +405,8 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<SajuResult>> calculateSajuAndSend(
             @Valid @RequestBody SajuRequest sajuRequest) {
 
-        log.info("🔮 사주팔자 계산 및 발송 요청: {}님", 
-                sajuRequest.getNotification() != null ? sajuRequest.getNotification().getRecipientName() : "알 수 없음");
-        log.info("🔍 요청 데이터 확인: notificationType={}",
-                sajuRequest.getNotification() != null
-                        ? sajuRequest.getNotification().getNotificationType()
-                        : "none");
+        log.info("🔮 사주팔자 계산 및 발송 요청");
+        log.info("🔍 요청 데이터 확인");
 
         try {
             // 1. 사주팔자 계산
@@ -429,9 +419,9 @@ public class FortuneController {
 
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(sajuResult));
         } catch (Exception e) {
-            log.error("❌ 사주팔자 계산 및 발송 실패: {}", e.getMessage(), e);
+            log.error("❌ 사주팔자 계산 및 발송 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("사주팔자 계산 및 발송에 실패했습니다: " + e.getMessage(), "SAJU_SEND_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("사주팔자 계산 및 발송에 실패했습니다.", "SAJU_SEND_ERROR"));
         }
     }
 
@@ -446,8 +436,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<DailyFortuneResult>> getTodayFortuneAndSend(
             @Valid @RequestBody SajuRequest sajuRequest) {
 
-        log.info("📅 오늘의 운세 계산 및 발송 요청: {}님", 
-                sajuRequest.getNotification() != null ? sajuRequest.getNotification().getRecipientName() : "알 수 없음");
+        log.info("📅 오늘의 운세 계산 및 발송 요청");
 
         try {
             // 1. 사주팔자 계산
@@ -463,9 +452,9 @@ public class FortuneController {
 
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(dailyResult));
         } catch (Exception e) {
-            log.error("❌ 오늘의 운세 계산 및 발송 실패: {}", e.getMessage(), e);
+            log.error("❌ 오늘의 운세 계산 및 발송 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("오늘의 운세 계산 및 발송에 실패했습니다: " + e.getMessage(), "DAILY_SEND_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("오늘의 운세 계산 및 발송에 실패했습니다.", "DAILY_SEND_ERROR"));
         }
     }
 
@@ -480,8 +469,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<TojeongResult>> calculateTojeongAndSend(
             @Valid @RequestBody TojeongRequest tojeongRequest) {
 
-        log.info("📜 토정비결 계산 및 발송 요청: {}님", 
-                tojeongRequest.getNotification() != null ? tojeongRequest.getNotification().getRecipientName() : "알 수 없음");
+        log.info("📜 토정비결 계산 및 발송 요청");
 
         try {
             // 1. 토정비결 계산
@@ -494,9 +482,9 @@ public class FortuneController {
 
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(tojeongResult));
         } catch (Exception e) {
-            log.error("❌ 토정비결 계산 및 발송 실패: {}", e.getMessage(), e);
+            log.error("❌ 토정비결 계산 및 발송 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("토정비결 계산 및 발송에 실패했습니다: " + e.getMessage(), "TOJEONG_SEND_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("토정비결 계산 및 발송에 실패했습니다.", "TOJEONG_SEND_ERROR"));
         }
     }
 
@@ -511,8 +499,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<ZodiacFortuneResult>> calculateZodiacFortuneAndSend(
             @Valid @RequestBody ZodiacRequest zodiacRequest) {
 
-        log.info("⭐ 점성술 운세 계산 및 발송 요청: {}님",
-                zodiacRequest.getNotification() != null ? zodiacRequest.getNotification().getRecipientName() : "알 수 없음");
+        log.info("⭐ 점성술 운세 계산 및 발송 요청");
 
         try {
             // 1. 점성술 운세 계산
@@ -526,9 +513,9 @@ public class FortuneController {
 
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success(zodiacResult));
         } catch (Exception e) {
-            log.error("❌ 점성술 운세 계산 및 발송 실패: {}", e.getMessage(), e);
+            log.error("❌ 점성술 운세 계산 및 발송 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("점성술 운세 계산 및 발송에 실패했습니다: " + e.getMessage(), "ZODIAC_SEND_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("점성술 운세 계산 및 발송에 실패했습니다.", "ZODIAC_SEND_ERROR"));
         }
     }
 
@@ -539,13 +526,13 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<String>> testEmailSend(
             @Valid @RequestBody EmailTestRequest request) {
         try {
-            log.info("📧 이메일 발송 테스트: recipient=provided");
+            log.info("📧 이메일 발송 테스트");
             emailService.sendTestMessage(request.getEmail(), request.getMessage());
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success("이메일 메시지가 성공적으로 발송되었습니다."));
         } catch (Exception e) {
-            log.error("❌ 이메일 발송 테스트 실패", e);
+            log.error("❌ 이메일 발송 테스트 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("이메일 발송 실패: " + e.getMessage(), "EMAIL_TEST_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("이메일 발송 실패.", "EMAIL_TEST_ERROR"));
         }
     }
 
@@ -556,8 +543,7 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<String>> testTelegramSend(
             @RequestBody TelegramTestRequest request) {
         try {
-            log.info("📱 텔레그램 발송 테스트: {} -> {}", 
-                    request.getChatId() != null ? request.getChatId() : "기본값", request.getMessage());
+            log.info("📱 텔레그램 발송 테스트");
             
             if (request.getChatId() != null) {
                 telegramService.sendTestMessage(request.getMessage(), String.valueOf(request.getChatId()));
@@ -566,9 +552,9 @@ public class FortuneController {
             }
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success("텔레그램 메시지가 성공적으로 발송되었습니다."));
         } catch (Exception e) {
-            log.error("❌ 텔레그램 발송 테스트 실패", e);
+            log.error("❌ 텔레그램 발송 테스트 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("텔레그램 발송 실패: " + e.getMessage(), "TELEGRAM_TEST_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("텔레그램 발송 실패.", "TELEGRAM_TEST_ERROR"));
         }
     }
 
@@ -586,15 +572,14 @@ public class FortuneController {
     public ResponseEntity<com.fortune.dto.ApiResponse<String>> testDiscordSend(
             @Valid @RequestBody com.fortune.dto.DiscordTestRequest request) {
         try {
-            log.info("📢 Discord 발송 테스트: webhook={}",
-                    request.getWebhookUrl() != null && !request.getWebhookUrl().isBlank() ? "지정" : "기본값");
+            log.info("📢 Discord 발송 테스트");
             discordService.sendTestMessage(
                     request.getMessage(), request.getWebhookUrl(), request.getWebhookTarget());
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success("Discord 메시지가 성공적으로 발송되었습니다."));
         } catch (Exception e) {
-            log.error("❌ Discord 발송 테스트 실패", e);
+            log.error("❌ Discord 발송 테스트 실패: cause={}", e.getClass().getSimpleName());
             return ResponseEntity.badRequest()
-                    .body(com.fortune.dto.ApiResponse.error("Discord 발송 실패: " + e.getMessage(), "DISCORD_TEST_ERROR"));
+                    .body(com.fortune.dto.ApiResponse.error("Discord 발송 실패.", "DISCORD_TEST_ERROR"));
         }
     }
 
@@ -604,8 +589,8 @@ public class FortuneController {
             slackService.sendMessage(request.getMessage(), request.getWebhookUrl());
             return ResponseEntity.ok(com.fortune.dto.ApiResponse.success("Slack 메시지가 성공적으로 발송되었습니다."));
         } catch (Exception e) {
-            log.error("❌ Slack 발송 테스트 실패", e);
-            return ResponseEntity.badRequest().body(com.fortune.dto.ApiResponse.error("Slack 발송 실패: " + e.getMessage(), "SLACK_TEST_ERROR"));
+            log.error("❌ Slack 발송 테스트 실패: cause={}", e.getClass().getSimpleName());
+            return ResponseEntity.badRequest().body(com.fortune.dto.ApiResponse.error("Slack 발송 실패.", "SLACK_TEST_ERROR"));
         }
     }
 
@@ -682,8 +667,7 @@ public class FortuneController {
             try {
                 sendNotification(notificationRequest, sajuResult, dailyResult, tojeongResult, zodiacResult, type);
             } catch (Exception e) {
-                log.error("❌ 알림 비동기 발송 실패: type={}, recipient={}", type,
-                        notificationRequest.getRecipientName(), e);
+                log.error("알림 비동기 발송 실패: type={}, cause={}", type, e.getClass().getSimpleName());
             }
         });
     }

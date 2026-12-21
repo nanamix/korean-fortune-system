@@ -6,8 +6,6 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import com.fortune.dto.ApiResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +25,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FortuneCalculationException.class)
     public ResponseEntity<com.fortune.dto.ApiResponse<Void>> handleFortuneCalculationException(
             FortuneCalculationException e) {
-        log.error("운세 계산 오류: {}", e.getMessage(), e);
+        log.error("운세 계산 오류: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.badRequest()
-                .body(com.fortune.dto.ApiResponse.error("운세 계산 중 오류가 발생했습니다: " + e.getMessage(), "운세 계산 오류"));
+                .body(com.fortune.dto.ApiResponse.error("운세 계산 중 오류가 발생했습니다.", "운세 계산 오류"));
     }
     /**
      * 입력 검증 예외 처리
@@ -41,7 +39,7 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .findFirst()
                 .orElse("입력값이 올바르지 않습니다.");
-        log.warn("입력 검증 실패: {}", errorMessage);
+        log.warn("입력 검증 실패: count={}", e.getErrorCount());
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error(errorMessage, "입력 검증 오류"));
     }
@@ -51,7 +49,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException e) {
-        log.warn("요청 본문 파싱 실패: {}", e.getMessage());
+        log.warn("요청 본문 파싱 실패: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error("요청 본문 형식이 올바르지 않습니다.", "INVALID_REQUEST_BODY"));
     }
@@ -61,7 +59,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleHttpRequestMethodNotSupportedException(
             HttpRequestMethodNotSupportedException e) {
-        log.warn("지원하지 않는 HTTP 메서드: {}", e.getMessage());
+        log.warn("지원하지 않는 HTTP 메서드: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ApiResponse.error("지원하지 않는 HTTP 메서드입니다.", "METHOD_NOT_ALLOWED"));
     }
@@ -71,11 +69,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(
             org.springframework.web.servlet.resource.NoResourceFoundException e) {
-        if (e.getMessage().contains("favicon.ico")) {
-            log.debug("Favicon 요청: {}", e.getMessage());
-        } else {
-            log.warn("정적 리소스 없음: {}", e.getMessage());
-        }
+        log.debug("정적 리소스 없음");
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error("요청한 리소스를 찾을 수 없습니다.", "리소스 없음"));
     }
@@ -85,16 +79,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(
             IllegalArgumentException e) {
-        log.warn("잘못된 인수: {}", e.getMessage());
+        log.warn("잘못된 인수: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.badRequest()
-                .body(ApiResponse.error("입력된 값이 올바르지 않습니다: " + e.getMessage(), "잘못된 인수"));
+                .body(ApiResponse.error("입력된 값이 올바르지 않습니다.", "잘못된 인수"));
     }
     /**
      * 본인 소유가 아니거나 삭제된 예약 조회 처리
      */
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleEntityNotFoundException(EntityNotFoundException e) {
-        log.warn("요청 리소스 없음: {}", e.getMessage());
+        log.warn("요청 리소스 없음: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error("요청한 예약을 찾을 수 없습니다.", "RESOURCE_NOT_FOUND"));
     }
@@ -103,7 +97,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception e) {
-        log.error("예상치 못한 오류: {}", e.getMessage(), e);
+        log.error("예상치 못한 오류: cause={}", e.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "시스템 오류"));
     }

@@ -33,7 +33,7 @@ public class TelegramService {
         try {
             sendTestMessage(message, chatId);
         } catch (Exception e) {
-            log.error("❌ 텔레그램 메시지 전송 실패", e);
+            log.error("❌ 텔레그램 메시지 전송 실패: cause={}", e.getClass().getSimpleName());
         }
     }
 

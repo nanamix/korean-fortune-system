@@ -5,6 +5,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.fortune.dto.ApiResponse;
+import com.fortune.dto.TelegramTestRequest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import com.fortune.dto.DailyFortuneResult;
 import com.fortune.dto.DiscordWebhookConfig;
 import com.fortune.dto.NotificationRequest;
@@ -68,6 +72,33 @@ class FortuneControllerSendResponseTest {
                 mock(SlackService.class),
                 new FortuneNotificationFormatter(),
                 Runnable::run);
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void keepsCalculationDetailsOutOfErrorsAndLogs(CapturedOutput output) {
+        when(ganjiCalculatorService.calculateSaju(any()))
+                .thenThrow(new IllegalArgumentException("private-calculation-detail"));
+        var response = controller.calculateSaju(SajuRequest.builder()
+                .birthYear(1987).birthMonth(6).birthDay(15).build());
+
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(response.getBody().getErrorCode()).isEqualTo("SAJU_CALC_ERROR");
+        assertThat(response.getBody().getMessage()).doesNotContain("private-calculation-detail");
+        assertThat(output.getAll()).doesNotContain("1987년", "private-calculation-detail");
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void keepsMessageAndProviderDetailsOutOfErrorsAndLogs(CapturedOutput output) {
+        org.mockito.Mockito.doThrow(new IllegalStateException("private-provider-detail"))
+                .when(telegramService).sendTestMessage("private-test-body", "987654321");
+        var response = controller.testTelegramSend(new TelegramTestRequest("private-test-body", 987654321L));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
+        assertThat(response.getBody().getErrorCode()).isEqualTo("TELEGRAM_TEST_ERROR");
+        assertThat(response.getBody().getMessage()).doesNotContain("private-provider-detail");
+        assertThat(output.getAll()).doesNotContain("private-test-body", "987654321", "private-provider-detail");
     }
 
     @Test

@@ -123,7 +123,7 @@ public class GanjiCalendarService {
             log.info("✅ 간지달력 생성 완료: {}일", days.size());
             return result;
         } catch (Exception e) {
-            log.error("❌ 간지달력 생성 중 오류 발생: {}", e.getMessage(), e);
+            log.error("❌ 간지달력 생성 중 오류 발생: cause={}", e.getClass().getSimpleName());
             throw new RuntimeException("간지달력 생성 중 오류가 발생했습니다: " + e.getMessage(), e);
         }
     }

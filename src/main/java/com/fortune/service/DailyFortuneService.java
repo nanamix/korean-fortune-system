@@ -95,7 +95,7 @@ public class DailyFortuneService {
             key = "T(String).valueOf(#targetDate) + '|' + #saju.yearPillar + '|' + #saju.monthPillar + '|' "
                     + "+ #saju.dayPillar + '|' + #saju.timePillar + '|' + #saju.dayMaster")
     public DailyFortuneResult calculateDailyFortune(SajuResult saju, LocalDate targetDate) {
-        log.info("🔮 일일 운세 계산 시작: {} - {}", saju.getDayMaster(), targetDate);
+        log.info("🔮 일일 운세 계산 시작");
         try {
             /* 1. 대상 날짜의 일주 계산 */
             String dayPillar = ganjiCalculatorService.calculateDayPillar(targetDate);
@@ -133,10 +133,10 @@ public class DailyFortuneService {
                     .luckyColors(luckyColors)
                     .caution(caution)
                     .build();
-            log.info("✅ 일일 운세 계산 완료: 종합점수 {}", totalScore);
+            log.info("✅ 일일 운세 계산 완료");
             return result;
         } catch (Exception e) {
-            log.error("❌ 일일 운세 계산 중 오류 발생: {}", e.getMessage(), e);
+            log.error("❌ 일일 운세 계산 중 오류 발생: cause={}", e.getClass().getSimpleName());
             throw new RuntimeException("일일 운세 계산 중 오류가 발생했습니다: " + e.getMessage(), e);
         }
     }

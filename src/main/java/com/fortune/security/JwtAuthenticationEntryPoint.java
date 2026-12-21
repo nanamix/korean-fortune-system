@@ -35,9 +35,9 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                         HttpServletResponse response,
                         AuthenticationException authException) throws IOException {
         /* 인증되지 않은 접근 시도 로깅 */
-        log.error("❌ 인증되지 않은 접근 시도: {} {}", request.getMethod(), request.getRequestURI());
+        log.warn("인증되지 않은 접근 시도");
         /* 인증 오류 로깅 */
-        log.error("❌ 인증 오류: {}", authException.getMessage());
+        log.error("❌ 인증 오류: cause={}", authException.getClass().getSimpleName());
         /* 응답 설정 */
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         /* 응답 상태 설정 */

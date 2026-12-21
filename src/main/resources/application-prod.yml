@@ -93,7 +93,12 @@ logging:
     com.fortune: INFO
     com.fortune.ai: INFO
     org.springframework.web: WARN
+    org.springframework.web.client: WARN
+    org.springframework.security: WARN
     org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: "OFF"
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.hibernate.orm.jdbc.extract: "OFF"
     root: WARN
   file:
     name: /app/logs/korean-fortune.log

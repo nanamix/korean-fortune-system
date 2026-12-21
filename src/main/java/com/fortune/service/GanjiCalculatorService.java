@@ -82,9 +82,7 @@ public class GanjiCalculatorService {
                     + "(#request.applyHistoricalDst == null ? true : #request.applyHistoricalDst)) "
                     + "+ '-' + T(java.time.LocalDate).now().getYear()")
     public SajuResult calculateSaju(SajuRequest request) {
-        log.info("🔮 사주팔자 계산 시작: {}년 {}월 {}일 {}시 {}분",
-                request.getBirthYear(), request.getBirthMonth(), request.getBirthDay(),
-                request.getBirthHour(), request.getBirthMinute());
+        log.info("🔮 사주팔자 계산 시작");
         try {
             LocalDateTime birthKst = toSolarDateTime(request);
             // 역사적 표준시/DST → 출생지 경도 → 선택적 균시차 순으로 보정한다.
@@ -145,11 +143,10 @@ public class GanjiCalculatorService {
                     .personalityAnalysis(personality)
                     .fortuneSummary(generateFortuneSummary(dayMaster))
                     .build();
-            log.info("✅ 사주팔자 계산 완료: {} (대운 {}, 대운수 {})",
-                    result.getFormattedSaju(), forward ? "순행" : "역행", daeunNo);
+            log.info("✅ 사주팔자 계산 완료");
             return result;
         } catch (Exception e) {
-            log.error("❌ 사주팔자 계산 중 오류 발생: {}", e.getMessage(), e);
+            log.error("❌ 사주팔자 계산 중 오류 발생: cause={}", e.getClass().getSimpleName());
             throw new RuntimeException("사주팔자 계산 중 오류가 발생했습니다: " + e.getMessage(), e);
         }
     }
