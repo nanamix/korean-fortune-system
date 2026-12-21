@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for an approved Lenovo fortune image
+[Service]
+Type=oneshot
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I %h/services/saju-20261219/deploy.py
+TimeoutStartSec=16min
+UMask=0077

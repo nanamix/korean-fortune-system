@@ -53,17 +53,8 @@ docker compose -f docker/docker-compose.yaml down
 
 ## 4. GitHub Actions CI/CD
 
-`.github/workflows/ci.yml` 파이프라인:
-1. **Build & Test** — `master`, `develop` 브랜치 push 및 `master` 대상 PR에서 자동 실행
-2. **Docker Build & Push** — `master` 브랜치 push 시 `ghcr.io/nanamix/korean-fortune-system:latest` 에 게시
-3. **Deploy to Production** — 테스트·이미지 게시 성공 후 SSH로 운영 Compose 갱신
-4. **Discord Deployment Status** — 전체 배포 성공/실패 결과 알림
-
-서버에서 새 이미지를 당겨 재시작:
-```bash
-docker compose -f docker/docker-compose.yaml -f docker/docker-compose.prod.yaml -f docker/docker-compose.openbao.override.yml pull
-docker compose -f docker/docker-compose.yaml -f docker/docker-compose.prod.yaml -f docker/docker-compose.openbao.override.yml up -d
-```
+`main` 대상 PR과 `develop` 푸시는 빌드와 테스트만 수행한다. `main` 푸시 또는 해당 브랜치 수동 실행은 성공한 빌드의 이미지를 GHCR에 게시하고 Lenovo의 배포 확인을 기다린다.
+운영 호스트에서는 기존 Compose 프로젝트의 앱만 교체한다. [설치, 확인 및 복구](reference/12-cicd-and-operations.md)를 참고한다.
 
 ## 5. OpenBao 및 오버라이드
 

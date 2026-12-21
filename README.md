@@ -235,7 +235,7 @@ flowchart TB
 
 - **보안**: JWT (Spring Security), `app.fortune.security.enabled` 토글
 - **관측성**: Micrometer + OpenTelemetry, Prometheus(`/actuator/prometheus`), 로그에 `traceId`/`spanId`
-- **배포**: GitHub Actions 단일 파이프라인(`build-and-test → docker → deploy`) → GHCR 이미지 → SSH 배포
+- **배포**: GitHub Actions 단일 파이프라인(`build-and-test → docker → deploy`) → GHCR 이미지 → Lenovo에서 digest 검증 후 앱 교체
 - 상세: [docs/reference/02-architecture](docs/reference/02-architecture.md) · [03-계산 방법론](docs/reference/03-saju-calculation-methodology.md)
 
 ## 📁 프로젝트 구조
