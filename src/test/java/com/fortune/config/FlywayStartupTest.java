@@ -10,6 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:flyway_startup",
+        "spring.sql.init.mode=never",
         "spring.flyway.enabled=true",
         "spring.flyway.locations=classpath:db/test-migration",
         "spring.mail.host=localhost"
