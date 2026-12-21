@@ -210,7 +210,7 @@ v1은 이전 계약 증거로 보존한다. fixture 계약이 바뀌면 파일�
 
 ## 음양력 변환
 
-한국 음력 입력은 `LunarSolarConverter` → Time4J `KoreanCalendar`(KASI 정합)로 양력 변환한 뒤 lunar-java 에 투입한다. 중국력 기준인 lunar-java 대신 한국력을 신뢰원으로 쓰기 위함이다. 윤달 지원, 소월(29일)·존재하지 않는 음력 30/31일 입력은 그 달 말일로 클램프한다.
+한국 음력 입력은 `LunarSolarConverter` → Time4J `KoreanCalendar`(KASI 정합)로 양력 변환한 뒤 lunar-java 에 투입한다. 중국력 기준인 lunar-java 대신 한국력을 신뢰원으로 쓰기 위함이다. 사주·토정비결·별자리·알림 예약에서 윤달을 구분하고 존재하지 않는 날짜는 거부한다. 기존 말일 보정에 의존한 예약은 실제 생일을 확인해 수정해야 한다. 별자리 API의 음력 입력은 calendarType=LUNAR 및 lunarBirthDate 객체(year, month, day)를 사용한다. 기존 birthDate와 동시에 보내지 않는다.
 
 ## 한계와 확장
 

@@ -132,19 +132,19 @@ public class ZodiacFortuneService {
     }
 
     private LocalDate solarBirthDate(ZodiacRequest request) {
-        if (request == null || request.getBirthDate() == null || request.getTargetDate() == null) {
-            throw new IllegalArgumentException("출생일자와 대상일자는 필수입니다.");
+        if (request == null || !request.isBirthDateValid() || request.getTargetDate() == null) {
+            throw new IllegalArgumentException("출생일자와 대상일자를 확인하세요.");
         }
-        if ("LUNAR".equalsIgnoreCase(request.getCalendarType())) {
-            LocalDate lunar = request.getBirthDate();
-            return LunarSolarConverter.lunarToSolar(
-                    lunar.getYear(),
-                    lunar.getMonthValue(),
-                    lunar.getDayOfMonth(),
-                    Boolean.TRUE.equals(request.getLeapMonth()));
+        ZodiacRequest.LunarBirthDate lunar = request.getLunarBirthDate();
+        if (lunar != null) {
+            return LunarSolarConverter.resolveBirthDate(lunar.year(), lunar.month(), lunar.day(),
+                    request.getCalendarType(), request.getLeapMonth());
         }
-        return request.getBirthDate();
+        LocalDate date = request.getBirthDate();
+        return LunarSolarConverter.resolveBirthDate(date.getYear(), date.getMonthValue(), date.getDayOfMonth(),
+                request.getCalendarType(), request.getLeapMonth());
     }
+
     /**
      * 별자리 판정
      * SQL: SELECT * FROM zodiac_fortunes;
@@ -359,6 +359,7 @@ public class ZodiacFortuneService {
     private ZodiacRequest requestForDate(ZodiacRequest request, LocalDate targetDate) {
         return ZodiacRequest.builder()
                 .birthDate(request.getBirthDate())
+                .lunarBirthDate(request.getLunarBirthDate())
                 .targetDate(targetDate)
                 .birthTime(request.getBirthTime())
                 .birthLatitude(request.getBirthLatitude())

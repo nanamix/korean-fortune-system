@@ -32,18 +32,22 @@ public final class LunarSolarConverter {
                 ? EastAsianMonth.valueOf(lunarMonth).withLeap()
                 : EastAsianMonth.valueOf(lunarMonth);
         EastAsianYear year = EastAsianYear.forGregorian(lunarYear);
-        // ponytail: 소월(29일)/존재하지 않는 음력 30·31일 입력은 그 달 말일로 클램프.
-        RuntimeException last = null;
-        for (int d = Math.min(lunarDay, 30); d >= 1; d--) {
-            try {
-                KoreanCalendar kc = KoreanCalendar.of(year, month, d);
-                return TemporalType.LOCAL_DATE.from(kc.transform(PlainDate.class));
-            } catch (RuntimeException e) {
-                last = e; // 그 달에 없는 일자 → 하루 줄여 재시도
-            }
+        KoreanCalendar kc = KoreanCalendar.of(year, month, lunarDay);
+        return TemporalType.LOCAL_DATE.from(kc.transform(PlainDate.class));
+    }
+
+    /** 역법이 생략된 기존 요청은 양력이다. 존재하지 않는 생일은 임의로 변경하지 않는다. */
+    public static LocalDate resolveBirthDate(int year, int month, int day, String calendar, Boolean leap) {
+        boolean lunar = "LUNAR".equals(calendar);
+        if (!lunar && ((calendar != null && !"SOLAR".equals(calendar)) || Boolean.TRUE.equals(leap))) {
+            throw new IllegalArgumentException("역법과 윤달 설정을 확인하세요.");
         }
-        throw new IllegalArgumentException(
-                "음력 날짜 변환 실패: %d-%d-%d(윤달=%b)".formatted(lunarYear, lunarMonth, lunarDay, leapMonth), last);
+        try {
+            return lunar ? lunarToSolar(year, month, day, Boolean.TRUE.equals(leap))
+                    : LocalDate.of(year, month, day);
+        } catch (java.time.DateTimeException | IllegalArgumentException ex) {
+            throw new IllegalArgumentException("존재하지 않는 생년월일입니다.", ex);
+        }
     }
 
     /** 양력 → 음력 (월/일/윤달). 연도는 양력 연도 근사로 별도 제공. */

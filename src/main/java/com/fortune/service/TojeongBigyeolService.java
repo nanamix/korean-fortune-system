@@ -7,7 +7,6 @@ import com.fortune.service.LunarSolarConverter.LunarInfo;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.*;
 /**
  * 토정비결 서비스 (정통 144괘 산식)
@@ -96,12 +95,12 @@ public class TojeongBigyeolService {
      */
     public TojeongResult calculateTojeong(TojeongRequest request) {
         log.info("📜 토정비결 계산 시작");
+        LocalDate birth = LunarSolarConverter.resolveBirthDate(request.getBirthYear(), request.getBirthMonth(),
+                request.getBirthDay(), request.getCalendarType(), request.getLeapMonth());
+        if (request.getTargetYear() < birth.getYear()) {
+            throw new IllegalArgumentException("운세 연도는 출생 연도보다 빠를 수 없습니다.");
+        }
         try {
-            /* 1. 생일(양력 입력 가정) — 존재하지 않는 일자는 그 달 말일로 클램프 */
-            int clampedDay = Math.min(request.getBirthDay(),
-                    YearMonth.of(request.getBirthYear(), request.getBirthMonth()).lengthOfMonth());
-            LocalDate birth = LocalDate.of(request.getBirthYear(), request.getBirthMonth(), clampedDay);
-
             /* 2. 간지: 태세(대상년) / 생월 월건 / 생일 일진 */
             int taeseoNum = ganjiNumber(ganji.calculateYearPillar(request.getTargetYear()));
             int monthGeonNum = ganjiNumber(ganji.calculateMonthPillar(birth));
@@ -112,7 +111,7 @@ public class TojeongBigyeolService {
             int lunarMonthDays = lunarMonthLength(birth, lunar.day());
 
             /* 4. 상·중·하 괘 (결정론적) */
-            int age = request.getTargetYear() - request.getBirthYear() + 1; // 세는나이
+            int age = request.getTargetYear() - birth.getYear() + 1; // 세는나이
             int upper = mod(age + taeseoNum, 8);
             int middle = mod(lunarMonthDays + monthGeonNum, 6);
             int lower = mod(lunar.day() + iljinNum, 3);

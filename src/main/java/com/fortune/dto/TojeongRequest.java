@@ -38,6 +38,10 @@ public class TojeongRequest {
     @Max(value = 2040, message = "대상연도는 2040년 이전이어야 합니다")
     private int targetYear;
 
+    @Pattern(regexp = "SOLAR|LUNAR", message = "역법은 SOLAR 또는 LUNAR여야 합니다")
+    private String calendarType;
+    private Boolean leapMonth;
+
     // 알림 발송 관련 필드 (선택적)
     @Valid
     private NotificationRequest notification;

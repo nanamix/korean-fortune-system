@@ -93,8 +93,12 @@ public class ApiDocumentationController {
             "url", "/api/fortune/tojeong",
             "description", "토정비결 계산",
             "requestBody", Map.of(
-                "birthYear", "int",
-                "targetYear", "int"
+                "birthYear", "int (1900-2030)",
+                "birthMonth", "int (1-12)",
+                "birthDay", "int",
+                "calendarType", "SOLAR (기본) 또는 LUNAR",
+                "leapMonth", "boolean (음력 윤달)",
+                "targetYear", "int (2020-2040)"
             )
         ));
         endpoints.put("토정비결", tojeongApis);
@@ -106,7 +110,10 @@ public class ApiDocumentationController {
             "url", "/api/fortune/zodiac",
             "description", "별자리 운세 계산",
             "requestBody", Map.of(
-                "birthDate", "LocalDate",
+                "birthDate", "LocalDate (lunarBirthDate와 택일)",
+                "lunarBirthDate", "{year, month, day} (음력 전용)",
+                "calendarType", "SOLAR (기본) 또는 LUNAR",
+                "leapMonth", "boolean (음력 윤달)",
                 "targetDate", "LocalDate"
             )
         ));

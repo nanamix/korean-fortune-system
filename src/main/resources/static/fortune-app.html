@@ -2138,6 +2138,8 @@ async function calcTojeong() {
       birthYear: profile.birthYear,
       birthMonth: profile.birthMonth,
       birthDay: profile.birthDay,
+      calendarType: profile.calendarType,
+      leapMonth: profile.leapMonth,
       targetYear: readProfileNumber('t-target', '운세 연도', 2020, 2040),
       notification: notif
     };
@@ -2328,7 +2330,9 @@ function buildAstrologyRequest(profile, targetDate, notification = null) {
     String(profile.birthDay).padStart(2, '0')
   ].join('-');
   return {
-    birthDate,
+    ...(profile.calendarType === 'LUNAR'
+      ? {lunarBirthDate: {year: profile.birthYear, month: profile.birthMonth, day: profile.birthDay}}
+      : {birthDate}),
     targetDate,
     birthTime: `${String(profile.birthHour).padStart(2, '0')}:${String(profile.birthMinute).padStart(2, '0')}`,
     birthLatitude: birthLocation.birthLatitude,

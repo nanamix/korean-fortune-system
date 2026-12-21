@@ -164,10 +164,8 @@ public class GanjiCalculatorService {
 
     /** 입력 → 양력 LocalDateTime (음력이면 한국 정합 변환). */
     private LocalDateTime toSolarDateTime(SajuRequest request) {
-        LocalDate date = "LUNAR".equals(request.getCalendarType())
-                ? LunarSolarConverter.lunarToSolar(request.getBirthYear(), request.getBirthMonth(),
-                        request.getBirthDay(), Boolean.TRUE.equals(request.getLeapMonth()))
-                : LocalDate.of(request.getBirthYear(), request.getBirthMonth(), request.getBirthDay());
+        LocalDate date = LunarSolarConverter.resolveBirthDate(request.getBirthYear(), request.getBirthMonth(),
+                request.getBirthDay(), request.getCalendarType(), request.getLeapMonth());
         int second = request.getBirthSecond() == null ? 0 : request.getBirthSecond();
         return LocalDateTime.of(date, java.time.LocalTime.of(
                 request.getBirthHour(), request.getBirthMinute(), second));

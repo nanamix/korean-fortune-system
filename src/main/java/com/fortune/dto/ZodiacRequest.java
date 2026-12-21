@@ -20,8 +20,21 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ZodiacRequest {
-    @NotNull(message = "출생일자는 필수입니다")
     private LocalDate birthDate;
+
+    // 음력 2월 30일 등은 양력 LocalDate로 표현할 수 없다.
+    public record LunarBirthDate(@Min(1900) @Max(2100) int year, @Min(1) @Max(12) int month,
+                                 @Min(1) @Max(30) int day) {}
+
+    @Valid
+    private LunarBirthDate lunarBirthDate;
+
+    @AssertTrue(message = "생일은 하나만 입력하고 음력 날짜에는 음력 역법을 선택하세요.")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isBirthDateValid() {
+        return lunarBirthDate == null ? birthDate != null
+                : birthDate == null && "LUNAR".equals(calendarType);
+    }
     
     @NotNull(message = "대상일자는 필수입니다")
     private LocalDate targetDate;

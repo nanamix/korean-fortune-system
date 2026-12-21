@@ -126,4 +126,14 @@ class NotificationScheduleServiceTest {
                 .timeZone("Asia/Seoul")
                 .build();
     }
+
+    @Test
+    void rejectsImpossibleBirthBeforeSavingSchedule() {
+        var request = baseRequest(NotificationRequest.builder().recipientName("테스트")
+                .notificationType("discord").discordWebhookTarget("openbao").build());
+        request.setBirthMonth(2);
+        request.setBirthDay(30);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> service.create(request));
+        verify(repository, never()).save(any());
+    }
 }

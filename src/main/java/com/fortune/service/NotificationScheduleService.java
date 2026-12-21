@@ -42,6 +42,8 @@ public class NotificationScheduleService {
     @Transactional
     public NotificationScheduleResponse create(NotificationScheduleRequest request) {
         validateNotification(request.getNotification());
+        LunarSolarConverter.resolveBirthDate(request.getBirthYear(), request.getBirthMonth(),
+                request.getBirthDay(), request.getCalendarType(), request.isLeapMonth());
         ZoneId zoneId = parseZone(request.getTimeZone());
         ZonedDateTime now = ZonedDateTime.now(zoneId);
         NotificationRequest notification = request.getNotification();

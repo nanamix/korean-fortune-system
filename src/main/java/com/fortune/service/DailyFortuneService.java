@@ -93,7 +93,8 @@ public class DailyFortuneService {
     @Cacheable(
             value = "daily-fortune",
             key = "T(String).valueOf(#targetDate) + '|' + #saju.yearPillar + '|' + #saju.monthPillar + '|' "
-                    + "+ #saju.dayPillar + '|' + #saju.timePillar + '|' + #saju.dayMaster")
+                    + "+ #saju.dayPillar + '|' + #saju.timePillar + '|' + #saju.dayMaster "
+                    + "+ '|' + (#saju.wuxingAnalysis == null ? 50 : #saju.wuxingAnalysis.balance)")
     public DailyFortuneResult calculateDailyFortune(SajuResult saju, LocalDate targetDate) {
         log.info("🔮 일일 운세 계산 시작");
         try {

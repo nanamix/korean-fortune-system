@@ -6,6 +6,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import com.fortune.dto.ApiResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error(errorMessage, "입력 검증 오류"));
     }
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ApiResponse<Void>> handleInvalidParameter(Exception e) {
+        log.warn("요청 매개변수 오류: cause={}", e.getClass().getSimpleName());
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error("필수 매개변수와 입력 형식을 확인하세요.", "INVALID_PARAMETER"));
+    }
+
     /**
      * JSON 요청 본문 파싱 오류 처리
      */

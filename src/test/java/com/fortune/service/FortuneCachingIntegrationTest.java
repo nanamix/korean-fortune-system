@@ -71,4 +71,19 @@ class FortuneCachingIntegrationTest {
 
         assertSame(first, second);
     }
+
+    @Test
+    void dailyCacheSeparatesBalanceInputs() {
+        SajuResult saju = ganjiCalculatorService.calculateSaju(SajuRequest.builder()
+                .birthYear(1990).birthMonth(5).birthDay(15).birthHour(14).birthMinute(30)
+                .gender("M").calendarType("SOLAR").build());
+        SajuResult other = SajuResult.builder().yearPillar(saju.getYearPillar())
+                .monthPillar(saju.getMonthPillar()).dayPillar(saju.getDayPillar())
+                .timePillar(saju.getTimePillar()).dayMaster(saju.getDayMaster())
+                .wuxingAnalysis(SajuResult.WuxingAnalysis.builder()
+                        .balance(saju.getWuxingAnalysis().getBalance() == 0 ? 100 : 0).build()).build();
+        LocalDate day = LocalDate.of(2026, 9, 5);
+        org.junit.jupiter.api.Assertions.assertNotSame(dailyFortuneService.calculateDailyFortune(saju, day),
+                dailyFortuneService.calculateDailyFortune(other, day));
+    }
 }

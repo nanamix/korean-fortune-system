@@ -16,7 +16,20 @@ public class LunarCalendarServiceTest {
 
     @Test
     public void testBasicLunarCalculation() {
-        assertTrue(true);
+        LocalDate end = LocalDate.of(2031, 1, 1);
+        for (LocalDate day = LocalDate.of(1990, 1, 1); day.isBefore(end); day = day.plusDays(1)) {
+            LunarDate lunar = service.convertSolarToLunar(day);
+            assertEquals(day, service.convertLunarToSolar(lunar.getYear(), lunar.getMonth(),
+                    lunar.getDay(), lunar.isLeapMonth()), day.toString());
+        }
+    }
+
+    @Test
+    void rejectsNonexistentDatesAndLeapMonths() {
+        assertThrows(IllegalArgumentException.class, () -> service.convertLunarToSolar(2023, 2, 31));
+        assertThrows(IllegalArgumentException.class, () -> service.convertLunarToSolar(2023, 2, 30, true));
+        assertThrows(IllegalArgumentException.class, () -> service.convertLunarToSolar(2023, 1, 1, true));
+        assertEquals(LocalDate.of(2023, 3, 22), service.convertLunarToSolar(2023, 2, 1, true));
     }
 
     /** 음력 1981-02-15 → 양력 1981-03-20 (정답지). */

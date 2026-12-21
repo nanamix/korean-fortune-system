@@ -31,7 +31,7 @@ class TojeongBigyeolServiceTest {
      * <p>결과는 괘 번호, 괘 이름, 조언, 점수 등을 포함합니다.</p>
      * <p>토정비결은 한국 전통의 운세 시스템으로, 개인의 생년월일을 기반으로 특정 해의 운세를 예측합니다.</p>
      * <p>이 테스트는 토정비결 서비스의 기본적인 기능을 검증하며, 입력값에 대한 일관성을 확인합니다.</p>
-     * <p>토정비결의 결과는 괘 번호(1~64), 괘 이름, 조언, 점수(0~100) 등을 포함합니다.</p>
+     * <p>토정비결의 결과는 괘 번호(1~144), 괘 이름, 조언, 점수(0~100) 등을 포함합니다.</p>
      * <p>이 테스트는 토정비결 서비스가 올바르게 작동하는지 확인하기 위한 기본적인 테스트입니다.</p>
      * @param void
      * @return void
@@ -112,5 +112,29 @@ class TojeongBigyeolServiceTest {
         assertEquals(result1.getMonthlyFortune().get(0).getScore(),
                 result2.getMonthlyFortune().get(0).getScore());
         assertEquals(result1.getLuckyMonths(), result2.getLuckyMonths());
+    }
+
+    @Test
+    void lunarBirthMatchesSolarIncludingLeapMonthAndYearBoundary() {
+        for (java.time.LocalDate day : java.util.List.of(java.time.LocalDate.of(1981, 3, 20),
+                java.time.LocalDate.of(2023, 3, 22), java.time.LocalDate.of(2024, 1, 10))) {
+            var lunar = new LunarCalendarService().convertSolarToLunar(day);
+            var solarResult = tojeongService.calculateTojeong(TojeongRequest.builder()
+                    .birthYear(day.getYear()).birthMonth(day.getMonthValue()).birthDay(day.getDayOfMonth())
+                    .targetYear(2026).build());
+            var lunarResult = tojeongService.calculateTojeong(TojeongRequest.builder()
+                    .birthYear(lunar.getYear()).birthMonth(lunar.getMonth()).birthDay(lunar.getDay())
+                    .calendarType("LUNAR").leapMonth(lunar.isLeapMonth()).targetYear(2026).build());
+            assertEquals(solarResult.getGwaNumber(), lunarResult.getGwaNumber());
+            assertEquals(solarResult.getMonthlyFortune(), lunarResult.getMonthlyFortune());
+        }
+    }
+
+    @Test
+    void rejectsImpossibleBirthOrTargetYear() {
+        assertThrows(IllegalArgumentException.class, () -> tojeongService.calculateTojeong(TojeongRequest.builder()
+                .birthYear(2023).birthMonth(2).birthDay(29).targetYear(2026).build()));
+        assertThrows(IllegalArgumentException.class, () -> tojeongService.calculateTojeong(TojeongRequest.builder()
+                .birthYear(2024).birthMonth(2).birthDay(29).targetYear(2023).build()));
     }
 }

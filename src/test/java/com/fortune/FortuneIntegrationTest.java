@@ -5,7 +5,6 @@ import com.fortune.dto.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Disabled;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -378,7 +377,7 @@ class FortuneIntegrationTest {
                 {1981, 3, 20, 1, 59, "M", "SOLAR"}, // 원본 테스트 데이터
                 {1990, 5, 15, 14, 30, "F", "SOLAR"}, // 여성, 오후
                 {2000, 1, 1, 0, 0, "M", "SOLAR"},   // 새천년 자정
-                {1985, 12, 31, 23, 59, "F", "LUNAR"}, // 음력, 연말
+                {1985, 12, 29, 23, 59, "F", "LUNAR"}, // 음력, 연말
                 {1995, 6, 21, 12, 0, "M", "SOLAR"}   // 하지, 정오
         };
 
@@ -420,11 +419,60 @@ class FortuneIntegrationTest {
     @Test
     @DisplayName("🌐 API 문서 접근성 테스트")
     @Tag("documentation")
-    @Disabled("테스트 환경에서 API 문서 기능 제한")
     void testApiDocumentation() throws Exception {
-        // 테스트 환경에서는 API 문서 기능이 제한될 수 있음
-        // 실제 운영 환경에서만 API 문서 접근성 확인
-        System.out.println("API 문서 접근성 테스트는 운영 환경에서만 실행됩니다.");
+        mockMvc.perform(get("/api/docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.endpoints['토정비결'].calculate.requestBody.calendarType").exists())
+                .andExpect(jsonPath("$.data.endpoints['별자리운세'].calculate.requestBody.lunarBirthDate").exists());
+    }
+
+    @Test
+    void invalidDateParametersAreClientErrors() throws Exception {
+        mockMvc.perform(get("/api/fortune/calendar/ganji/2026/x"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("INVALID_PARAMETER"));
+        for (String query : new String[]{"", "?targetDate=2026-02-29"}) {
+            mockMvc.perform(post("/api/fortune/daily" + query).contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                            {"birthYear":1981,"birthMonth":3,"birthDay":20,"birthHour":1,
+                             "birthMinute":59,"gender":"M","calendarType":"SOLAR"}
+                            """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errorCode").value("INVALID_PARAMETER"));
+        }
+    }
+
+    @Test
+    void rejectsAmbiguousZodiacBirthDates() throws Exception {
+        mockMvc.perform(post("/api/fortune/zodiac").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"calendarType":"LUNAR","birthDate":"2023-02-01",
+                         "lunarBirthDate":{"year":2023,"month":2,"day":30},"targetDate":"2026-12-21"}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void rejectsInvalidLunarDayInsteadOfChangingBirthday() throws Exception {
+        mockMvc.perform(post("/api/fortune/saju/calculate").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"birthYear":1985,"birthMonth":12,"birthDay":31,"birthHour":23,
+                         "birthMinute":59,"gender":"F","calendarType":"LUNAR"}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void acceptsLunarFebruaryThirtyInZodiacApi() throws Exception {
+        mockMvc.perform(post("/api/fortune/zodiac").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"calendarType":"LUNAR","lunarBirthDate":{"year":2023,"month":2,"day":30},
+                         "targetDate":"2026-12-21"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     /**
